@@ -5,7 +5,8 @@ generator client {
 // Local development uses SQLite (zero setup).
 // When switching to MongoDB for deployment:
 // 1. Change provider to "mongodb" and point DATABASE_URL to your MongoDB Atlas URI.
-// 2. Change User.id to: id String @id @default(auto()) @map("_id") @db.ObjectId
+// 2. Change each model's id field to: id String @id @default(auto()) @map("_id") @db.ObjectId
+//    and Transaction.createdById to: createdById String @db.ObjectId
 // 3. Run: npx prisma generate && npx prisma db push
 datasource db {
   provider = "sqlite"
@@ -13,13 +14,37 @@ datasource db {
 }
 
 model User {
-  id                String    @id @default(cuid())
+  id                String        @id @default(cuid())
   name              String
-  username          String    @unique
+  username          String        @unique
   passwordHash      String
-  role              String    @default("viewer") // "admin" | "viewer"
-  pinHash           String?   // Admin only (4-6 digit PIN, bcrypt-hashed)
-  failedPinAttempts Int       @default(0)
+  role              String        @default("viewer") // "admin" | "viewer"
+  pinHash           String?       // Admin only (4-6 digit PIN, bcrypt-hashed)
+  failedPinAttempts Int           @default(0)
   pinLockedUntil    DateTime?
-  createdAt         DateTime  @default(now())
+  createdAt         DateTime      @default(now())
+  transactions      Transaction[]
+}
+
+model Account {
+  id        String   @id @default(cuid())
+  key       String   @unique @default("main")
+  balance   Int      @default(0) // Current balance in PKR (integer)
+  updatedAt DateTime @updatedAt
+}
+
+// Immutable ledger: never update or delete Transaction records.
+model Transaction {
+  id           String   @id @default(cuid())
+  type         String   // "credit" | "debit"
+  amount       Int      // Integer in PKR (> 0)
+  category     String   // "salary" | "withdrawal" | "correction"
+  note         String?  // Optional, max 200 chars
+  balanceAfter Int      // Account balance immediately after this transaction
+  createdById  String
+  createdBy    User     @relation(fields: [createdById], references: [id])
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([type, createdAt])
 }

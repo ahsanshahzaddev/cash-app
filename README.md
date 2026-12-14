@@ -97,7 +97,7 @@ When you are ready to deploy with MongoDB (e.g., MongoDB Atlas):
 
 1. Update `prisma/schema.prisma`:
    - Change `datasource db` provider from `"sqlite"` to `"mongodb"`.
-   - Change `User.id` from:
+   - Change each model's `id` field from:
      ```prisma
      id String @id @default(cuid())
      ```
@@ -105,6 +105,7 @@ When you are ready to deploy with MongoDB (e.g., MongoDB Atlas):
      ```prisma
      id String @id @default(auto()) @map("_id") @db.ObjectId
      ```
+   - Change `Transaction.createdById` to `createdById String @db.ObjectId`.
 2. Set `DATABASE_URL` in your production environment to your MongoDB connection string (MongoDB Atlas uses a replica set by default, which Prisma requires).
 3. Regenerate the client, push indexes, and seed:
    ```bash

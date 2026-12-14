@@ -84,9 +84,20 @@ async function main() {
     select: { id: true, name: true, username: true, role: true },
   });
 
+  const account = await prisma.account.upsert({
+    where: { key: "main" },
+    update: {},
+    create: {
+      key: "main",
+      balance: 0,
+    },
+    select: { key: true, balance: true },
+  });
+
   console.log("Seeded users successfully:");
   console.log(`  - ${admin.role}: ${admin.name} (@${admin.username})`);
   console.log(`  - ${viewer.role}: ${viewer.name} (@${viewer.username})`);
+  console.log(`  - account: ${account.key} (balance: Rs ${account.balance})`);
 }
 
 main()
