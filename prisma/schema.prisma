@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local development uses SQLite (zero setup).
+// When switching to MongoDB for deployment:
+// 1. Change provider to "mongodb" and point DATABASE_URL to your MongoDB Atlas URI.
+// 2. Change User.id to: id String @id @default(auto()) @map("_id") @db.ObjectId
+// 3. Run: npx prisma generate && npx prisma db push
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String    @id @default(cuid())
+  name              String
+  username          String    @unique
+  passwordHash      String
+  role              String    @default("viewer") // "admin" | "viewer"
+  pinHash           String?   // Admin only (4-6 digit PIN, bcrypt-hashed)
+  failedPinAttempts Int       @default(0)
+  pinLockedUntil    DateTime?
+  createdAt         DateTime  @default(now())
+}
