@@ -19,18 +19,20 @@ async function SettingsContent() {
   const isAdmin = session.user.role === "admin";
 
   return (
-    <div className="flex min-h-dvh flex-col bg-muted/25">
+    <div className="app-canvas flex min-h-dvh flex-col">
       <AppNav userName={session.user.name} userRole={session.user.role} />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 pt-6 pb-24 md:py-8">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Security Settings</h1>
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-3 pt-4 pb-28 sm:gap-6 sm:px-4 sm:pt-6 md:pb-10">
+        <div className="px-1">
+          <h1 className="text-2xl font-bold tracking-tight">
+            Security Settings
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Manage your password{isAdmin ? " and transaction PIN" : ""}.
           </p>
         </div>
 
-        <div className="space-y-6">
+        <div className="animate-fade-up space-y-5 sm:space-y-6">
           <ChangePasswordForm />
           {isAdmin && <ChangePinForm />}
         </div>

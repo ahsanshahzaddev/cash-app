@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import {
   Calendar,
+  ChevronDown,
   FileDown,
   Loader2,
   ReceiptText,
@@ -22,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type FilterType = "all" | "credit" | "debit";
@@ -49,6 +49,9 @@ export function LogsExplorer({
   const [type, setType] = useState<FilterType>(initialFilters.type);
   const [from, setFrom] = useState(initialFilters.from);
   const [to, setTo] = useState(initialFilters.to);
+  const [showDatesMobile, setShowDatesMobile] = useState(
+    Boolean(initialFilters.from || initialFilters.to)
+  );
 
   const [items, setItems] = useState<TransactionItem[]>(initialData.items);
   const [nextCursor, setNextCursor] = useState<string | null>(
@@ -60,7 +63,8 @@ export function LogsExplorer({
   const [isLoadingMore, startLoadingMore] = useTransition();
   const [isExporting, setIsExporting] = useState(false);
 
-  const hasActiveFilters = type !== "all" || from !== "" || to !== "";
+  const hasDateFilter = from !== "" || to !== "";
+  const hasActiveFilters = type !== "all" || hasDateFilter;
 
   async function handleExportPdf() {
     if (isExporting) return;
@@ -150,16 +154,16 @@ export function LogsExplorer({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       {/* Filters Card */}
-      <Card className="rounded-2xl shadow-xs">
-        <CardContent className="space-y-4 p-4 sm:p-5">
-          {/* Type segmented tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <Card className="glass-card rounded-2xl border-0">
+        <CardContent className="space-y-3.5 p-3.5 sm:p-5">
+          {/* Top row: segmented tabs + actions */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div
               role="tablist"
               aria-label="Filter by transaction type"
-              className="inline-flex rounded-xl bg-muted p-1"
+              className="grid w-full grid-cols-3 rounded-xl bg-black/[0.045] p-1 sm:inline-flex sm:w-auto dark:bg-white/[0.06]"
             >
               {FILTER_TABS.map((tab) => {
                 const active = type === tab.value;
@@ -170,13 +174,11 @@ export function LogsExplorer({
                     role="tab"
                     aria-selected={active}
                     disabled={isFiltering}
-                    onClick={() =>
-                      applyFilters({ type: tab.value, from, to })
-                    }
+                    onClick={() => applyFilters({ type: tab.value, from, to })}
                     className={cn(
-                      "rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all",
+                      "rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all active:scale-95",
                       active
-                        ? "bg-background text-foreground shadow-xs"
+                        ? "bg-white text-foreground shadow-xs dark:bg-white/15 dark:text-white"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -186,51 +188,80 @@ export function LogsExplorer({
               })}
             </div>
 
-            <div className="flex items-center gap-2">
-              {hasActiveFilters && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={isFiltering}
-                  onClick={() =>
-                    applyFilters({ type: "all", from: "", to: "" })
-                  }
-                  className="h-9 gap-1.5 text-xs text-muted-foreground"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Reset
-                </Button>
-              )}
-
+            <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">
+              {/* Mobile collapsible date toggle */}
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={isExporting || isFiltering}
-                onClick={handleExportPdf}
-                className="h-9 gap-1.5 rounded-xl"
+                onClick={() => setShowDatesMobile((prev) => !prev)}
+                className="h-9 gap-1.5 rounded-xl sm:hidden"
               >
-                {isExporting ? (
-                  <>
-                    <Loader2
-                      className="h-4 w-4 animate-spin"
-                      aria-hidden="true"
-                    />
-                    Exporting...
-                  </>
-                ) : (
-                  <>
-                    <FileDown className="h-4 w-4" aria-hidden="true" />
-                    Export PDF
-                  </>
+                <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
+                Date range
+                {hasDateFilter && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 )}
+                <ChevronDown
+                  className={cn(
+                    "h-3.5 w-3.5 transition-transform",
+                    showDatesMobile && "rotate-180"
+                  )}
+                  aria-hidden="true"
+                />
               </Button>
+
+              <div className="flex items-center gap-2">
+                {hasActiveFilters && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={isFiltering}
+                    onClick={() =>
+                      applyFilters({ type: "all", from: "", to: "" })
+                    }
+                    className="h-9 gap-1 rounded-xl px-2.5 text-xs text-muted-foreground"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reset
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isExporting || isFiltering}
+                  onClick={handleExportPdf}
+                  className="h-9 gap-1.5 rounded-xl bg-background/70 transition-all active:scale-95"
+                >
+                  {isExporting ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        aria-hidden="true"
+                      />
+                      Exporting...
+                    </>
+                  ) : (
+                    <>
+                      <FileDown className="h-4 w-4" aria-hidden="true" />
+                      Export PDF
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
           </div>
 
-          {/* Date range filters */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {/* Date range filters (always visible on sm+, collapsible on mobile) */}
+          <div
+            className={cn(
+              "grid grid-cols-1 gap-3 sm:grid-cols-2",
+              !showDatesMobile && "hidden sm:grid"
+            )}
+          >
             <div className="space-y-1.5">
               <Label
                 htmlFor="filter-from"
@@ -248,7 +279,7 @@ export function LogsExplorer({
                 onChange={(e) =>
                   applyFilters({ type, from: e.target.value, to })
                 }
-                className="h-10 rounded-xl"
+                className="h-10 rounded-xl bg-background/70"
               />
             </div>
 
@@ -269,7 +300,7 @@ export function LogsExplorer({
                 onChange={(e) =>
                   applyFilters({ type, from, to: e.target.value })
                 }
-                className="h-10 rounded-xl"
+                className="h-10 rounded-xl bg-background/70"
               />
             </div>
           </div>
@@ -283,95 +314,97 @@ export function LogsExplorer({
             ? "Updating..."
             : `Showing ${items.length} of ${totalCount} ${totalCount === 1 ? "transaction" : "transactions"}`}
         </span>
-        <span>Timezone: Asia/Karachi</span>
+        <span>Asia/Karachi</span>
       </div>
 
-      {/* Ledger list */}
-      <Card className="rounded-2xl shadow-xs">
-        <CardContent className="p-4 sm:p-6">
-          {isFiltering ? (
-            <div className="space-y-4">
-              {[0, 1, 2, 3, 4].map((n) => (
-                <div key={n} className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-10 w-10 rounded-full" />
-                    <div className="space-y-2">
-                      <Skeleton className="h-4 w-36" />
-                      <Skeleton className="h-3 w-24" />
-                    </div>
-                  </div>
-                  <div className="space-y-2 text-right">
-                    <Skeleton className="ml-auto h-4 w-20" />
-                    <Skeleton className="ml-auto h-3 w-16" />
-                  </div>
+      {/* Ledger list (individual glass cards for clean scannability) */}
+      {isFiltering ? (
+        <div className="space-y-3">
+          {[0, 1, 2, 3, 4].map((n) => (
+            <div
+              key={n}
+              className="glass-card flex items-center justify-between gap-4 rounded-2xl p-4"
+            >
+              <div className="flex items-center gap-3.5">
+                <Skeleton className="h-11 w-11 rounded-2xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-3.5 w-28" />
+                  <Skeleton className="h-3 w-32" />
                 </div>
-              ))}
-            </div>
-          ) : items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <ReceiptText className="h-6 w-6" aria-hidden="true" />
               </div>
-              <p className="text-sm font-medium text-foreground">
-                {hasActiveFilters
-                  ? "No transactions match your filters"
-                  : "No transactions yet"}
-              </p>
-              <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                {hasActiveFilters
-                  ? "Try clearing the date range or switching back to All."
-                  : "Every salary credit and withdrawal will appear here permanently."}
-              </p>
-              {hasActiveFilters && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="mt-4"
-                  onClick={() =>
-                    applyFilters({ type: "all", from: "", to: "" })
-                  }
-                >
-                  Clear filters
-                </Button>
-              )}
+              <div className="space-y-2 text-right">
+                <Skeleton className="ml-auto h-5 w-24" />
+                <Skeleton className="ml-auto h-4 w-20" />
+              </div>
             </div>
-          ) : (
-            <div>
-              {items.map((tx, idx) => (
-                <div key={tx.id}>
-                  <TransactionRow transaction={tx} />
-                  {idx < items.length - 1 && <Separator />}
-                </div>
-              ))}
+          ))}
+        </div>
+      ) : items.length === 0 ? (
+        <Card className="glass-card animate-fade-up rounded-3xl border-0">
+          <CardContent className="flex flex-col items-center justify-center py-14 text-center">
+            <div className="mb-3 flex h-13 w-13 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+              <ReceiptText className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <p className="text-base font-semibold text-foreground">
+              {hasActiveFilters
+                ? "No transactions match your filters"
+                : "No transactions yet"}
+            </p>
+            <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+              {hasActiveFilters
+                ? "Try clearing the date range or switching back to All."
+                : "Every salary credit and withdrawal will appear here permanently."}
+            </p>
+            {hasActiveFilters && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-4 rounded-xl"
+                onClick={() => applyFilters({ type: "all", from: "", to: "" })}
+              >
+                Clear filters
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {items.map((tx, idx) => (
+            <TransactionRow
+              key={tx.id}
+              transaction={tx}
+              variant="card"
+              index={idx}
+            />
+          ))}
 
-              {nextCursor && (
-                <div className="mt-5 flex justify-center pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleLoadMore}
-                    disabled={isLoadingMore}
-                    className="w-full rounded-xl sm:w-auto sm:min-w-44"
-                  >
-                    {isLoadingMore ? (
-                      <>
-                        <Loader2
-                          className="mr-2 h-4 w-4 animate-spin"
-                          aria-hidden="true"
-                        />
-                        Loading more...
-                      </>
-                    ) : (
-                      "Load more"
-                    )}
-                  </Button>
-                </div>
-              )}
+          {nextCursor && (
+            <div className="flex justify-center pt-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleLoadMore}
+                disabled={isLoadingMore}
+                className="glass-card h-11 w-full rounded-2xl border-0 font-semibold transition-all hover:shadow-md active:scale-[0.98] sm:w-auto sm:min-w-48"
+              >
+                {isLoadingMore ? (
+                  <>
+                    <Loader2
+                      className="mr-2 h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    Loading more...
+                  </>
+                ) : (
+                  "Load more transactions"
+                )}
+              </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      )}
     </div>
   );
 }

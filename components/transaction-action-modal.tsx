@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Loader2,
   Lock,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -30,7 +31,6 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
-import { Input } from "@/components/ui/input";
 import {
   InputOTP,
   InputOTPGroup,
@@ -45,7 +45,12 @@ interface TransactionActionButtonsProps {
   currentBalance: number;
 }
 
-const QUICK_AMOUNTS = [1000, 5000, 10000, 50000];
+const QUICK_AMOUNTS = [
+  { label: "1k", value: 1000 },
+  { label: "5k", value: 5000 },
+  { label: "10k", value: 10000 },
+  { label: "50k", value: 50000 },
+];
 
 export function TransactionActionButtons({
   currentBalance,
@@ -59,9 +64,9 @@ export function TransactionActionButtons({
           type="button"
           size="lg"
           onClick={() => setOpenMode("credit")}
-          className="h-12 rounded-xl bg-emerald-600 text-white shadow-sm hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+          className="h-12 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-600 font-semibold text-white shadow-lg shadow-emerald-950/30 transition-all hover:from-emerald-400 hover:to-emerald-500 active:scale-[0.97]"
         >
-          <ArrowDownLeft className="mr-2 h-5 w-5" aria-hidden="true" />
+          <ArrowDownLeft className="mr-1.5 h-5 w-5" aria-hidden="true" />
           Add Salary
         </Button>
 
@@ -69,9 +74,9 @@ export function TransactionActionButtons({
           type="button"
           size="lg"
           onClick={() => setOpenMode("debit")}
-          className="h-12 rounded-xl bg-rose-600 text-white shadow-sm hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500"
+          className="h-12 rounded-2xl bg-gradient-to-r from-rose-500 to-rose-600 font-semibold text-white shadow-lg shadow-rose-950/30 transition-all hover:from-rose-400 hover:to-rose-500 active:scale-[0.97]"
         >
-          <ArrowUpRight className="mr-2 h-5 w-5" aria-hidden="true" />
+          <ArrowUpRight className="mr-1.5 h-5 w-5" aria-hidden="true" />
           Deduct
         </Button>
       </div>
@@ -114,21 +119,21 @@ function TransactionActionModal({
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="rounded-3xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2.5">
               <span
                 className={cn(
-                  "flex h-8 w-8 items-center justify-center rounded-full",
+                  "flex h-9 w-9 items-center justify-center rounded-xl",
                   isCredit
                     ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                     : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                 )}
               >
                 {isCredit ? (
-                  <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
+                  <ArrowDownLeft className="h-5 w-5" aria-hidden="true" />
                 ) : (
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
                 )}
               </span>
               {title}
@@ -148,21 +153,21 @@ function TransactionActionModal({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="px-4 pb-6">
-        <DrawerHeader className="px-0 text-left">
-          <DrawerTitle className="flex items-center gap-2">
+      <DrawerContent className="max-h-[90dvh] rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <DrawerHeader className="px-0 pb-2 text-left">
+          <DrawerTitle className="flex items-center gap-2.5 text-lg">
             <span
               className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-full",
+                "flex h-9 w-9 items-center justify-center rounded-xl",
                 isCredit
                   ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                   : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
               )}
             >
               {isCredit ? (
-                <ArrowDownLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowDownLeft className="h-5 w-5" aria-hidden="true" />
               ) : (
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
               )}
             </span>
             {title}
@@ -170,11 +175,13 @@ function TransactionActionModal({
           <DrawerDescription>{description}</DrawerDescription>
         </DrawerHeader>
 
-        <TransactionForm
-          mode={mode}
-          currentBalance={currentBalance}
-          onSuccess={() => onOpenChange(false)}
-        />
+        <div className="overflow-y-auto pt-2">
+          <TransactionForm
+            mode={mode}
+            currentBalance={currentBalance}
+            onSuccess={() => onOpenChange(false)}
+          />
+        </div>
       </DrawerContent>
     </Drawer>
   );
@@ -264,34 +271,39 @@ function TransactionForm({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-sm text-destructive"
+          className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Amount input */}
-      <div className="space-y-2">
+      {/* Fintech Hero Amount Input */}
+      <div className="space-y-2.5 rounded-2xl border bg-muted/40 p-3.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="tx-amount">Amount (PKR)</Label>
+          <Label
+            htmlFor="tx-amount"
+            className="text-xs font-medium text-muted-foreground"
+          >
+            Amount (PKR)
+          </Label>
           {parsedAmount > 0 && (
             <span
               className={cn(
-                "text-xs font-medium tabular-nums",
+                "text-xs font-semibold tabular-nums",
                 exceedsBalance ? "text-destructive" : "text-muted-foreground"
               )}
             >
-              {formatPKR(parsedAmount)}
+              {exceedsBalance ? "Exceeds balance" : formatPKR(parsedAmount)}
             </span>
           )}
         </div>
 
-        <div className="relative">
-          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-sm font-semibold text-muted-foreground">
+        <div className="relative flex items-center">
+          <span className="pointer-events-none mr-1.5 text-xl font-semibold text-muted-foreground">
             Rs
           </span>
-          <Input
+          <input
             id="tx-amount"
             type="text"
             inputMode="numeric"
@@ -301,33 +313,54 @@ function TransactionForm({
             value={amountRaw}
             onChange={(e) => handleAmountChange(e.target.value)}
             disabled={isPending}
-            className="h-12 pl-10 text-lg font-semibold tabular-nums"
             autoFocus
             required
+            className="w-full bg-transparent text-3xl font-bold tracking-tight tabular-nums outline-none placeholder:text-muted-foreground/40 disabled:opacity-50"
           />
+          {amountRaw && (
+            <button
+              type="button"
+              onClick={() => handleAmountChange("")}
+              aria-label="Clear amount"
+              className="ml-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-muted-foreground/20 active:scale-90"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Quick amount chips */}
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 pt-1">
           {QUICK_AMOUNTS.map((preset) => (
             <button
-              key={preset}
+              key={preset.value}
               type="button"
               disabled={isPending}
-              onClick={() => handleAmountChange(String(preset))}
-              className="rounded-full border bg-secondary/50 px-2.5 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-secondary disabled:opacity-50"
+              onClick={() => handleAmountChange(String(preset.value))}
+              className="rounded-full border bg-background/80 px-3 py-1 text-xs font-semibold text-foreground shadow-2xs transition-all hover:bg-background active:scale-95 disabled:opacity-50"
             >
-              +{preset.toLocaleString("en-PK")}
+              Rs {preset.label}
             </button>
           ))}
+          {!isCredit && currentBalance > 0 && (
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => handleAmountChange(String(currentBalance))}
+              className="rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-600 transition-all hover:bg-rose-500/15 active:scale-95 disabled:opacity-50 dark:text-rose-400"
+            >
+              Max
+            </button>
+          )}
         </div>
       </div>
 
       {/* Optional note */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label htmlFor="tx-note">
-            Note <span className="font-normal text-muted-foreground">(optional)</span>
+          <Label htmlFor="tx-note" className="text-xs font-medium">
+            Note{" "}
+            <span className="font-normal text-muted-foreground">(optional)</span>
           </Label>
           <span className="text-[11px] tabular-nums text-muted-foreground">
             {note.length}/200
@@ -345,14 +378,20 @@ function TransactionForm({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           disabled={isPending}
-          className="resize-none"
+          className="resize-none rounded-xl"
         />
       </div>
 
       {/* Admin PIN (4-6 digits) */}
       <div className="space-y-2">
-        <Label htmlFor="tx-pin" className="flex items-center gap-1.5">
-          <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+        <Label
+          htmlFor="tx-pin"
+          className="flex items-center gap-1.5 text-xs font-medium"
+        >
+          <Lock
+            className="h-3.5 w-3.5 text-muted-foreground"
+            aria-hidden="true"
+          />
           Admin PIN (4–6 digits)
         </Label>
         <div className="flex justify-center">
@@ -373,7 +412,7 @@ function TransactionForm({
                 <InputOTPSlot
                   key={index}
                   index={index}
-                  className="h-11 w-10 text-base font-semibold sm:w-11"
+                  className="h-12 w-10 text-base font-semibold sm:w-11"
                 />
               ))}
             </InputOTPGroup>
@@ -386,10 +425,10 @@ function TransactionForm({
         size="lg"
         disabled={isPending || !parsedAmount || pin.length < 4}
         className={cn(
-          "h-11 w-full rounded-xl text-white",
+          "h-12 w-full rounded-2xl text-base font-semibold text-white shadow-md transition-all active:scale-[0.98]",
           isCredit
-            ? "bg-emerald-600 hover:bg-emerald-700"
-            : "bg-rose-600 hover:bg-rose-700"
+            ? "bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700"
+            : "bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700"
         )}
       >
         {isPending ? (

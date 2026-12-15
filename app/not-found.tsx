@@ -10,8 +10,8 @@ import {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-muted/25 px-4 py-10">
-      <Card className="w-full max-w-md rounded-2xl text-center shadow-sm">
+    <main className="app-canvas flex min-h-dvh items-center justify-center px-4 py-10">
+      <Card className="glass-card w-full max-w-md rounded-3xl border-0 text-center">
         <CardHeader className="space-y-2">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <FileQuestion className="h-6 w-6" aria-hidden="true" />

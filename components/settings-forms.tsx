@@ -55,7 +55,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <Card className="rounded-2xl shadow-xs">
+    <Card className="glass-card rounded-3xl border-0">
       <CardHeader>
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -199,7 +199,7 @@ export function ChangePinForm() {
   }
 
   return (
-    <Card className="rounded-2xl shadow-xs">
+    <Card className="glass-card rounded-3xl border-0">
       <CardHeader>
         <div className="flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">

@@ -4,15 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Eye,
-  LayoutDashboard,
-  ScrollText,
-  Settings,
+  LayoutGrid,
+  ReceiptText,
   ShieldCheck,
-  Wallet,
+  SlidersHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/lib/validations";
-import { Badge } from "@/components/ui/badge";
+import { BrandLogo } from "@/components/brand-logo";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -25,17 +24,17 @@ const NAV_ITEMS = [
   {
     href: "/dashboard",
     label: "Dashboard",
-    icon: LayoutDashboard,
+    icon: LayoutGrid,
   },
   {
     href: "/logs",
     label: "Logs",
-    icon: ScrollText,
+    icon: ReceiptText,
   },
   {
     href: "/settings",
     label: "Settings",
-    icon: Settings,
+    icon: SlidersHorizontal,
   },
 ] as const;
 
@@ -45,80 +44,91 @@ export function AppNav({ userName, userRole }: AppNavProps) {
 
   return (
     <>
-      {/* Top bar (Desktop full nav + Mobile compact header) */}
-      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-4">
-          <div className="flex items-center gap-6">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2.5 font-semibold tracking-tight"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-                <Wallet className="h-4.5 w-4.5" aria-hidden="true" />
-              </span>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold leading-none">
-                  Money Tracker
+      {/* Floating Glassmorphic Top Navbar */}
+      <div className="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+        <header className="glass-nav mx-auto flex h-14 max-w-4xl items-center justify-between gap-3 rounded-2xl px-3 sm:h-16 sm:px-4">
+          {/* Brand + User */}
+          <Link
+            href="/dashboard"
+            className="group flex min-w-0 items-center gap-2.5 transition-opacity active:opacity-80"
+          >
+            <BrandLogo
+              size="sm"
+              className="transition-transform duration-200 group-hover:scale-105"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold leading-none tracking-tight">
+                Money Tracker
+              </p>
+              <p className="mt-1 flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+                <span className="truncate font-medium">{userName}</span>
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.25 text-[10px] font-semibold capitalize",
+                    isAdmin
+                      ? "bg-emerald-500/12 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                      : "bg-sky-500/12 text-sky-700 dark:bg-sky-500/20 dark:text-sky-300"
+                  )}
+                >
+                  {isAdmin ? (
+                    <ShieldCheck className="h-2.5 w-2.5" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-2.5 w-2.5" aria-hidden="true" />
+                  )}
+                  {userRole}
                 </span>
-                <span className="mt-0.5 text-[11px] font-normal text-muted-foreground">
-                  {userName}
-                </span>
-              </div>
-            </Link>
+              </p>
+            </div>
+          </Link>
 
-            {/* Desktop navigation tabs */}
-            <nav
-              aria-label="Primary"
-              className="hidden items-center gap-1 md:flex"
-            >
-              {NAV_ITEMS.map((item) => {
-                const isActive =
-                  pathname === item.href ||
-                  pathname.startsWith(`${item.href}/`);
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
+          {/* Desktop Glass Pill Navigation */}
+          <nav
+            aria-label="Primary"
+            className="hidden items-center gap-1 rounded-full bg-black/[0.045] p-1 dark:bg-white/[0.06] md:flex"
+          >
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                pathname.startsWith(`${item.href}/`);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 active:scale-95",
+                    isActive
+                      ? "bg-white text-foreground shadow-xs dark:bg-white/15 dark:text-white"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon
                     className={cn(
-                      "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-                      isActive
-                        ? "bg-secondary text-foreground"
-                        : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                      "h-4 w-4 transition-colors",
+                      isActive && "text-emerald-600 dark:text-emerald-400"
                     )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
+                    aria-hidden="true"
+                  />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-          <div className="flex items-center gap-2">
-            <Badge
-              variant={isAdmin ? "default" : "secondary"}
-              className="hidden gap-1 px-2.5 py-0.5 capitalize sm:inline-flex"
-            >
-              {isAdmin ? (
-                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              ) : (
-                <Eye className="h-3 w-3" aria-hidden="true" />
-              )}
-              {userRole}
-            </Badge>
+          {/* Actions */}
+          <div className="flex shrink-0 items-center gap-1">
             <ThemeToggle />
             <LogoutButton />
           </div>
-        </div>
-      </header>
+        </header>
+      </div>
 
-      {/* Mobile fixed bottom tab bar */}
+      {/* Floating Glassmorphic Mobile Bottom Dock */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur-md md:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="mx-auto grid h-16 max-w-md grid-cols-3 px-2 pb-[env(safe-area-inset-bottom)]">
+        <div className="glass-nav pointer-events-auto mx-auto grid h-16 max-w-sm grid-cols-3 items-center rounded-2xl p-1.5">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -128,20 +138,19 @@ export function AppNav({ userName, userRole }: AppNavProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors",
+                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold transition-all duration-200 active:scale-95",
                   isActive
-                    ? "text-primary"
+                    ? "bg-emerald-500/12 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <span
+                <Icon
                   className={cn(
-                    "flex h-7 w-12 items-center justify-center rounded-full transition-colors",
-                    isActive && "bg-primary/12"
+                    "h-5 w-5 transition-transform duration-200",
+                    isActive && "scale-105"
                   )}
-                >
-                  <Icon className="h-4.5 w-4.5" aria-hidden="true" />
-                </span>
+                  aria-hidden="true"
+                />
                 <span>{item.label}</span>
               </Link>
             );

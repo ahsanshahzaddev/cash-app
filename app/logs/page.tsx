@@ -52,11 +52,11 @@ async function LogsContent({
   });
 
   return (
-    <div className="flex min-h-dvh flex-col bg-muted/25">
+    <div className="app-canvas flex min-h-dvh flex-col">
       <AppNav userName={session.user.name} userRole={session.user.role} />
 
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 pt-6 pb-24 md:py-8">
-        <div>
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-5 px-3 pt-4 pb-28 sm:gap-6 sm:px-4 sm:pt-6 md:pb-10">
+        <div className="px-1">
           <h1 className="text-2xl font-bold tracking-tight">
             Transaction Logs
           </h1>
