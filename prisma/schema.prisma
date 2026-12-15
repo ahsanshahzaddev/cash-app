@@ -14,16 +14,18 @@ datasource db {
 }
 
 model User {
-  id                String        @id @default(cuid())
-  name              String
-  username          String        @unique
-  passwordHash      String
-  role              String        @default("viewer") // "admin" | "viewer"
-  pinHash           String?       // Admin only (4-6 digit PIN, bcrypt-hashed)
-  failedPinAttempts Int           @default(0)
-  pinLockedUntil    DateTime?
-  createdAt         DateTime      @default(now())
-  transactions      Transaction[]
+  id                  String        @id @default(cuid())
+  name                String
+  username            String        @unique
+  passwordHash        String
+  role                String        @default("viewer") // "admin" | "viewer"
+  pinHash             String?       // Admin only (4-6 digit PIN, bcrypt-hashed)
+  failedPinAttempts   Int           @default(0)
+  pinLockedUntil      DateTime?
+  failedLoginAttempts Int           @default(0)
+  loginLockedUntil    DateTime?
+  createdAt           DateTime      @default(now())
+  transactions        Transaction[]
 }
 
 model Account {

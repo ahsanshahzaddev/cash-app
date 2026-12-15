@@ -1,10 +1,19 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Calendar, Loader2, ReceiptText, RotateCcw } from "lucide-react";
+import {
+  Calendar,
+  FileDown,
+  Loader2,
+  ReceiptText,
+  RotateCcw,
+} from "lucide-react";
+import { toast } from "sonner";
 import { loadTransactionsPageAction } from "@/lib/actions/transactions";
+import { generateTransactionsPdf } from "@/lib/pdf-export";
 import { cn } from "@/lib/utils";
 import type {
+  ExportTransactionsPayload,
   PaginatedTransactions,
   TransactionItem,
 } from "@/models/transaction";
@@ -49,8 +58,52 @@ export function LogsExplorer({
 
   const [isFiltering, startFiltering] = useTransition();
   const [isLoadingMore, startLoadingMore] = useTransition();
+  const [isExporting, setIsExporting] = useState(false);
 
   const hasActiveFilters = type !== "all" || from !== "" || to !== "";
+
+  async function handleExportPdf() {
+    if (isExporting) return;
+    setIsExporting(true);
+
+    try {
+      const params = new URLSearchParams();
+      if (type !== "all") params.set("type", type);
+      if (from) params.set("from", from);
+      if (to) params.set("to", to);
+
+      const qs = params.toString();
+      const response = await fetch(
+        qs ? `/api/logs/export?${qs}` : "/api/logs/export",
+        {
+          method: "GET",
+          cache: "no-store",
+        }
+      );
+
+      if (!response.ok) {
+        const body = (await response.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(body?.error ?? "Failed to export transactions.");
+      }
+
+      const payload = (await response.json()) as ExportTransactionsPayload;
+      generateTransactionsPdf(payload);
+
+      toast.success("PDF report downloaded", {
+        description: `Exported ${payload.summary.count} ${payload.summary.count === 1 ? "transaction" : "transactions"}.`,
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not generate PDF report."
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  }
 
   function syncUrl(next: { type: FilterType; from: string; to: string }) {
     const params = new URLSearchParams();
@@ -133,19 +186,47 @@ export function LogsExplorer({
               })}
             </div>
 
-            {hasActiveFilters && (
+            <div className="flex items-center gap-2">
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={isFiltering}
+                  onClick={() =>
+                    applyFilters({ type: "all", from: "", to: "" })
+                  }
+                  className="h-9 gap-1.5 text-xs text-muted-foreground"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  Reset
+                </Button>
+              )}
+
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 size="sm"
-                disabled={isFiltering}
-                onClick={() => applyFilters({ type: "all", from: "", to: "" })}
-                className="h-8 gap-1.5 text-xs text-muted-foreground"
+                disabled={isExporting || isFiltering}
+                onClick={handleExportPdf}
+                className="h-9 gap-1.5 rounded-xl"
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset filters
+                {isExporting ? (
+                  <>
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                    Exporting...
+                  </>
+                ) : (
+                  <>
+                    <FileDown className="h-4 w-4" aria-hidden="true" />
+                    Export PDF
+                  </>
+                )}
               </Button>
-            )}
+            </div>
           </div>
 
           {/* Date range filters */}

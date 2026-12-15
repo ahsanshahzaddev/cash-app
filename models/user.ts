@@ -23,6 +23,8 @@ export interface AuthUserRecord {
   username: string;
   passwordHash: string;
   role: UserRole;
+  failedLoginAttempts: number;
+  loginLockedUntil: Date | null;
 }
 
 const SAFE_USER_SELECT = {
@@ -55,6 +57,8 @@ export async function findUserForAuth(
       username: true,
       passwordHash: true,
       role: true,
+      failedLoginAttempts: true,
+      loginLockedUntil: true,
     },
   });
 
@@ -66,6 +70,8 @@ export async function findUserForAuth(
     username: user.username,
     passwordHash: user.passwordHash,
     role: parseRole(user.role),
+    failedLoginAttempts: user.failedLoginAttempts,
+    loginLockedUntil: user.loginLockedUntil,
   };
 }
 

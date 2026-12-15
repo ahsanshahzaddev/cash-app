@@ -1,7 +1,9 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { signIn, signOut } from "@/auth";
+import { db } from "@/lib/db";
+import { formatKarachiDateTime } from "@/lib/format";
 import { loginSchema } from "@/lib/validations";
 
 export interface LoginActionState {
@@ -46,6 +48,23 @@ export async function loginAction(
       redirectTo: "/dashboard",
     });
   } catch (error) {
+    if (error instanceof CredentialsSignin && error.code === "account_locked") {
+      const user = await db.user.findUnique({
+        where: { username: parsed.data.username },
+        select: { loginLockedUntil: true },
+      });
+
+      if (user?.loginLockedUntil && user.loginLockedUntil > new Date()) {
+        return {
+          error: `Too many failed login attempts. Try again after ${formatKarachiDateTime(user.loginLockedUntil)}.`,
+        };
+      }
+
+      return {
+        error: "Too many failed login attempts. Please try again in 15 minutes.",
+      };
+    }
+
     if (error instanceof AuthError) {
       switch (error.type) {
         case "CredentialsSignin":

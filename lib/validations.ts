@@ -69,6 +69,58 @@ export const transactionFilterSchema = z.object({
 
 export type TransactionFilterInput = z.infer<typeof transactionFilterSchema>;
 
+export const exportFilterSchema = z.object({
+  type: z.enum(["all", "credit", "debit"]).default("all"),
+  from: isoDateString.optional().or(z.literal("")),
+  to: isoDateString.optional().or(z.literal("")),
+});
+
+export type ExportFilterInput = z.infer<typeof exportFilterSchema>;
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, "Current password is required")
+      .max(128, "Password is too long"),
+    newPassword: z
+      .string()
+      .min(8, "New password must be at least 8 characters")
+      .max(128, "Password is too long"),
+    confirmPassword: z.string().min(1, "Please confirm your new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "New passwords do not match",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    message: "New password must be different from your current password",
+    path: ["newPassword"],
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const changePinSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, "Current password is required")
+      .max(128, "Password is too long"),
+    oldPin: pinSchema,
+    newPin: pinSchema,
+    confirmPin: pinSchema,
+  })
+  .refine((data) => data.newPin === data.confirmPin, {
+    message: "New PINs do not match",
+    path: ["confirmPin"],
+  })
+  .refine((data) => data.newPin !== data.oldPin, {
+    message: "New PIN must be different from your current PIN",
+    path: ["newPin"],
+  });
+
+export type ChangePinInput = z.infer<typeof changePinSchema>;
+
 export const seedEnvSchema = z.object({
   ADMIN_NAME: z.string().trim().min(1, "ADMIN_NAME is required"),
   ADMIN_USERNAME: z

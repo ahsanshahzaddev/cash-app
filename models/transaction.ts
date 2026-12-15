@@ -36,6 +36,23 @@ export interface PaginatedTransactions {
   totalCount: number;
 }
 
+export interface ExportTransactionsPayload {
+  generatedAt: string;
+  filters: {
+    type: "all" | "credit" | "debit";
+    from: string | null;
+    to: string | null;
+  };
+  summary: {
+    openingBalance: number;
+    totalAdded: number;
+    totalDeducted: number;
+    closingBalance: number;
+    count: number;
+  };
+  transactions: TransactionItem[];
+}
+
 const TRANSACTION_INCLUDE = {
   createdBy: {
     select: {
@@ -156,5 +173,86 @@ export async function getTransactionsPage(params: {
     items: pageRows.map(serializeTransaction),
     nextCursor,
     totalCount,
+  };
+}
+
+export async function getTransactionsForExport(params: {
+  type?: "all" | "credit" | "debit";
+  from?: string;
+  to?: string;
+}): Promise<ExportTransactionsPayload> {
+  const type = params.type ?? "all";
+  const from = params.from && params.from.length > 0 ? params.from : null;
+  const to = params.to && params.to.length > 0 ? params.to : null;
+  const dateRange = parseKarachiDateRange(from ?? undefined, to ?? undefined);
+
+  const where: {
+    type?: string;
+    createdAt?: { gte?: Date; lte?: Date };
+  } = {};
+
+  if (type !== "all") {
+    where.type = type;
+  }
+  if (dateRange.gte || dateRange.lte) {
+    where.createdAt = dateRange;
+  }
+
+  const [rows, priorTx, endRangeTx, account] = await Promise.all([
+    db.transaction.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      include: TRANSACTION_INCLUDE,
+    }),
+    // Opening balance: balanceAfter of the last ledger entry strictly before `from`
+    dateRange.gte
+      ? db.transaction.findFirst({
+          where: { createdAt: { lt: dateRange.gte } },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: { balanceAfter: true },
+        })
+      : Promise.resolve(null),
+    // Closing balance at the end of `to` (or overall latest if `to` is omitted)
+    dateRange.lte
+      ? db.transaction.findFirst({
+          where: { createdAt: { lte: dateRange.lte } },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          select: { balanceAfter: true },
+        })
+      : Promise.resolve(null),
+    db.account.findUnique({
+      where: { key: "main" },
+      select: { balance: true },
+    }),
+  ]);
+
+  const transactions = rows.map(serializeTransaction);
+
+  let totalAdded = 0;
+  let totalDeducted = 0;
+  for (const tx of transactions) {
+    if (tx.type === "credit") {
+      totalAdded += tx.amount;
+    } else {
+      totalDeducted += tx.amount;
+    }
+  }
+
+  const openingBalance = dateRange.gte ? (priorTx?.balanceAfter ?? 0) : 0;
+  const closingBalance = dateRange.lte
+    ? (endRangeTx?.balanceAfter ?? openingBalance)
+    : (account?.balance ?? 0);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    filters: { type, from, to },
+    summary: {
+      openingBalance,
+      totalAdded,
+      totalDeducted,
+      closingBalance,
+      count: transactions.length,
+    },
+    transactions,
   };
 }

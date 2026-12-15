@@ -60,6 +60,19 @@ export function formatKarachiTime(value: Date | string): string {
 }
 
 /**
+ * Returns YYYY-MM-DD in Asia/Karachi timezone (e.g. "2026-12-15").
+ */
+export function getKarachiDateString(now: Date = new Date()): string {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: KARACHI_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  return formatter.format(now);
+}
+
+/**
  * Returns the UTC Date corresponding to the start of the current month in Asia/Karachi (UTC+5).
  */
 export function getKarachiMonthStart(now: Date = new Date()): Date {

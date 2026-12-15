@@ -89,27 +89,74 @@ Open [http://localhost:3000](http://localhost:3000):
 
 ---
 
-## Switching to MongoDB for Production
+## Deploying to Vercel + MongoDB Atlas
 
-This project is pinned to **Prisma v6** (`prisma@6.19.3`) because Prisma v6 natively supports both SQLite and MongoDB.
+This project is pinned to **Prisma v6** (`prisma@6.19.3`), which natively supports both SQLite (local) and MongoDB (production).
 
-When you are ready to deploy with MongoDB (e.g., MongoDB Atlas):
+### 1. Create a MongoDB Atlas cluster
 
-1. Update `prisma/schema.prisma`:
-   - Change `datasource db` provider from `"sqlite"` to `"mongodb"`.
-   - Change each model's `id` field from:
-     ```prisma
-     id String @id @default(cuid())
-     ```
-     to:
-     ```prisma
-     id String @id @default(auto()) @map("_id") @db.ObjectId
-     ```
-   - Change `Transaction.createdById` to `createdById String @db.ObjectId`.
-2. Set `DATABASE_URL` in your production environment to your MongoDB connection string (MongoDB Atlas uses a replica set by default, which Prisma requires).
-3. Regenerate the client, push indexes, and seed:
+1. Sign in to [MongoDB Atlas](https://cloud.mongodb.com) and create a free M0 cluster (replica set is enabled automatically, which Prisma requires for transactions).
+2. Under **Database Access**, create a database user with **Read and write to any database** permissions and save the username and password.
+3. Under **Network Access**, click **Add IP Address** → **Allow Access from Anywhere** (`0.0.0.0/0`). Vercel serverless functions use dynamic IPs, so `0.0.0.0/0` is required.
+4. Click **Connect → Drivers** and copy your connection string, including the database name (e.g. `money-tracker`):
+   ```
+   mongodb+srv://<user>:<password>@<cluster>.mongodb.net/money-tracker?retryWrites=true&w=majority
+   ```
+
+### 2. Switch `prisma/schema.prisma` to MongoDB
+
+1. Change `datasource db` provider from `"sqlite"` to `"mongodb"`.
+2. Update each model's `id` field (`User`, `Account`, `Transaction`) from:
+   ```prisma
+   id String @id @default(cuid())
+   ```
+   to:
+   ```prisma
+   id String @id @default(auto()) @map("_id") @db.ObjectId
+   ```
+3. Update `Transaction.createdById` to:
+   ```prisma
+   createdById String @db.ObjectId
+   ```
+4. Regenerate Prisma Client locally to verify:
    ```bash
    npx prisma generate
-   npx prisma db push
-   npx tsx scripts/seed.ts
    ```
+
+### 3. Configure Vercel Environment Variables
+
+Import the repository in [Vercel](https://vercel.com) and add the following **Production** environment variables:
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | Your MongoDB Atlas connection string |
+| `AUTH_SECRET` | Strong random secret (`openssl rand -base64 32`) |
+| `AUTH_TRUST_HOST` | `true` |
+
+> Do **not** leave `ADMIN_PASSWORD`, `ADMIN_PIN`, or `VIEWER_PASSWORD` in Vercel runtime env vars once seeded — keep them only when running the seed script locally against production.
+
+Also ensure Vercel's build command generates the Prisma client:
+```bash
+npx prisma generate && npm run build
+```
+
+### 4. Push schema indexes & run the seed script against production
+
+From your local terminal, temporarily point `DATABASE_URL` and the seed variables at your production MongoDB Atlas URI and run:
+
+```bash
+DATABASE_URL="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/money-tracker?retryWrites=true&w=majority" \
+  npx prisma db push
+
+DATABASE_URL="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/money-tracker?retryWrites=true&w=majority" \
+ADMIN_NAME="Brother" \
+ADMIN_USERNAME="admin" \
+ADMIN_PASSWORD="your-strong-admin-password" \
+ADMIN_PIN="123456" \
+VIEWER_NAME="Ahsan" \
+VIEWER_USERNAME="viewer" \
+VIEWER_PASSWORD="your-strong-viewer-password" \
+  npx tsx scripts/seed.ts
+```
+
+Both users and the singleton `Account` document are upserted safely. Afterwards, users can rotate their passwords (and the admin can rotate their PIN) at any time from `/settings`.

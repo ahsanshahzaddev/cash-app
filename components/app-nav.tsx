@@ -6,6 +6,7 @@ import {
   Eye,
   LayoutDashboard,
   ScrollText,
+  Settings,
   ShieldCheck,
   Wallet,
 } from "lucide-react";
@@ -30,6 +31,11 @@ const NAV_ITEMS = [
     href: "/logs",
     label: "Logs",
     icon: ScrollText,
+  },
+  {
+    href: "/settings",
+    label: "Settings",
+    icon: Settings,
   },
 ] as const;
 
@@ -112,7 +118,7 @@ export function AppNav({ userName, userRole }: AppNavProps) {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid h-16 max-w-md grid-cols-2 px-2 pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto grid h-16 max-w-md grid-cols-3 px-2 pb-[env(safe-area-inset-bottom)]">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
