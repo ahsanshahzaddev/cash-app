@@ -59,11 +59,15 @@ const isoDateString = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format");
 
+const objectIdString = z
+  .string()
+  .regex(/^[a-fA-F0-9]{24}$/, "Invalid cursor");
+
 export const transactionFilterSchema = z.object({
   type: z.enum(["all", "credit", "debit"]).default("all"),
   from: isoDateString.optional().or(z.literal("")),
   to: isoDateString.optional().or(z.literal("")),
-  cursor: z.string().min(1).optional(),
+  cursor: objectIdString.optional(),
   limit: z.coerce.number().int().min(1).max(50).default(15),
 });
 
