@@ -32,7 +32,7 @@ export default function ErrorBoundary({
           </div>
           <CardTitle className="text-xl">Something went wrong</CardTitle>
           <CardDescription>
-            An unexpected error occurred while loading this page. Your ledger 
+            An unexpected error occurred  while loading this page. Your ledger 
             data is safe.
           </CardDescription>
         </CardHeader>
