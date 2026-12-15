@@ -81,7 +81,7 @@ DATABASE_URL="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/money-tracke
   npx prisma db push
 
 DATABASE_URL="mongodb+srv://<user>:<password>@<cluster>.mongodb.net/money-tracker?retryWrites=true&w=majority" \
-ADMIN_NAME="Brother" \
+ADMIN_NAME="admin" \
 ADMIN_USERNAME="admin" \
 ADMIN_PASSWORD="your-strong-admin-password" \
 ADMIN_PIN="123456" \
